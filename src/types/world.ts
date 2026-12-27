@@ -15,22 +15,16 @@ export type SceneObject = {
   type: string
 }
 
-export type CameraMode = 'TPP' | 'FPP'
-
 export type PortfolioPartId = 'world' | 'professional' | 'showcase' | 'connection'
 
 export type TransitionState = 'idle' | 'entering' | 'active' | 'exiting' | 'complete'
-
-export type CharacterState = 'idle' | 'walking' | 'stopping'
 
 export type WorldState = {
   progress: number
   sectionId: string
   portfolioPart: PortfolioPartId
   transitionState: TransitionState
-  characterState: CharacterState
   activeMonitorId: string | null
   focusedProjectId: string | null
   quality: 'low' | 'medium' | 'high' | 'ultra'
-  cameraMode: CameraMode
 }

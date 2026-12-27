@@ -298,7 +298,6 @@ button:focus-visible {
   letter-spacing: -0.045em;
 }
 .record,
-.perspective,
 .scroll-cue {
   display: flex;
   gap: 9px;
@@ -417,13 +416,6 @@ button:focus-visible {
 .scroll-cue span {
   font-size: 19px;
   animation: cue 1.9s infinite;
-}
-.view-icon {
-  width: 14px;
-  height: 13px;
-  border: 1px solid;
-  background: radial-gradient(circle, currentColor 22%, transparent 26%);
-  border-radius: 3px;
 }
 .timeline {
   width: 12vw;
@@ -628,7 +620,6 @@ button:focus-visible {
   }
   .viewfinder footer b,
   .record span,
-  .perspective,
   .case-prev span,
   .case-next span {
     display: none;

@@ -40,6 +40,14 @@ async function check(mode) {
   await page.goto(url, { timeout: 90000 })
   await page.waitForFunction(() => window.__lenis && document.querySelector('.on-air'))
   await page.locator(mode === 'desktop' ? '.broadcast-canvas canvas' : '.flat-screens').waitFor()
+  if (mode === 'desktop') {
+    assert.equal(await page.getByRole('button', { name: /character view|first person/i }).count(), 0)
+    for (const key of ['e', 'q']) {
+      await page.keyboard.press(key)
+      assert.equal(await page.locator('.opening.on-air').count(), 1)
+      assert.equal(await page.locator('.broadcast-canvas canvas').count(), 1)
+    }
+  }
   await button(/View projects/).click()
   await page.waitForFunction(() => Math.abs(window.__lenis.progress - 0.62) < 0.001)
   assert.equal(await title.textContent(), 'AETHER')

@@ -32,7 +32,6 @@ export function Story() {
       ? s.progress
       : -1,
   )
-  const walk = useWorldStore((s) => s.characterView)
   const loaded = useWorldStore((s) => s.isAppLoaded)
   if (p < 0) return null
   const leave = phase(p, 0.006, 0.056)
@@ -40,7 +39,7 @@ export function Story() {
   const out = phase(p, 0.184, 0.233)
   return (
     <div className="story">
-      {p < 0.056 && !walk && (
+      {p < 0.056 && (
         <div
           className={loaded ? 'opening on-air' : 'opening'}
           inert={leave > 0.75}
@@ -76,8 +75,8 @@ export function Story() {
           </div>
         </div>
       )}
-      {!walk && <FlyTitle t={(p - 0.038) / 0.076} text="Behind the code" />}
-      {p > 0.09 && p < 0.233 && !walk && (
+      <FlyTitle t={(p - 0.038) / 0.076} text="Behind the code" />
+      {p > 0.09 && p < 0.233 && (
         <section
           className="bio"
           inert={enter < 0.5 || out > 0.55}

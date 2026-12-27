@@ -11,9 +11,6 @@ import { phase, offsetFrom, receivers, openChannel } from './broadcast'
 const Scene = dynamic(() => import('./BroadcastScene').then((m) => m.BroadcastScene), {
   ssr: false,
 })
-const Walk = dynamic(() => import('./ExperienceCanvas').then((m) => m.ExperienceCanvas), {
-  ssr: false,
-})
 
 // The opening uses one small atlas shared by all four TV feeds.
 const atlas = getImageProps({ src: '/broadcast.webp', width: 384, height: 288, alt: '' }).props.src
@@ -80,7 +77,6 @@ function FlatScreens({ gallery, p }: { gallery: boolean; p: number }) {
 export function Broadcast() {
   const ready = useWorldStore((s) => s.qualityReady)
   const quality = useWorldStore((s) => s.quality)
-  const walk = useWorldStore((s) => s.characterView)
   const reduced = useReducedMotion()
   const fallback = () => useWorldStore.getState().setQuality('low')
   const p = useWorldStore((s) =>
@@ -107,15 +103,13 @@ export function Broadcast() {
     <div className="broadcast" style={{ opacity: fade }}>
       <div className="broadcast-light" style={{ opacity: 1 - red }} />
       <div className="broadcast-light ember" style={{ opacity: red }} />
-      {walk && !flat && !gallery ? (
-        <Walk onWebGLError={fallback} />
-      ) : flat ? (
+      {flat ? (
         (gallery || p < 0.08) && <FlatScreens gallery={gallery} p={p} />
       ) : (
         <Scene gallery={gallery} onFailure={fallback} />
       )}
       <div className="broadcast-grain" />
-      {!gallery && !flat && !walk && <div className="channel-hint" aria-hidden="true" />}
+      {!gallery && !flat && <div className="channel-hint" aria-hidden="true" />}
     </div>
   )
 }

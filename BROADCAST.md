@@ -7,8 +7,6 @@ Run `npm run dev` from this folder. The site uses local font packages and WebP s
 - Scroll to move through the screens, profile, background, work, certificates and contact.
 - Use the top menu to jump to any chapter. The arrows beside it step through chapters.
 - Click a screen for the related case study or profile. In Selected Work, drag sideways, swipe, or use the left and right arrow keys. Press Escape to dismiss a case study.
-- On desktop, E opens the character walkthrough and Q restores first person. Mobile, reduced motion and WebGL fallback use lightweight screen layouts.
-
 - In Skills, choose a category and select an icon or use the left and right arrows. The project link opens the example for that skill.
 - Open All projects for the full index. Use thumbnails or the left and right arrows to change screenshots. Click an image to enlarge it and press Escape to return.
 

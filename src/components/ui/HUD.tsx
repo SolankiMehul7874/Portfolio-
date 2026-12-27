@@ -40,37 +40,21 @@ function Timecode() {
 export function HUD() {
   const percent = useWorldStore((s) => s.progressPercent)
   const [menu, setMenu] = useState(false)
-  const walk = useWorldStore((s) => s.characterView)
-  const setWalk = useWorldStore((s) => s.setCharacterView)
   const low = useWorldStore((s) => s.quality === 'low')
   const reduced = useReducedMotion()
-  useEffect(() => {
-    if ((low || reduced) && walk) setWalk(false)
-  }, [walk, low, reduced, setWalk])
   const chapter = starts.filter((n) => percent >= n).length - 1
   const jump = (p: number) => {
     setMenu(false)
     navigate(p)
   }
   useEffect(() => {
+    if (!menu) return
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMenu(false)
-      if (
-        low ||
-        reduced ||
-        useWorldStore.getState().progress > 0.2 ||
-        e.ctrlKey ||
-        e.metaKey ||
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
-      )
-        return
-      if (e.key.toLowerCase() === 'q') setWalk(false)
-      if (e.key.toLowerCase() === 'e') setWalk(true)
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [setWalk, low, reduced])
+  }, [menu])
 
   return (
     <aside className="viewfinder" aria-label="Portfolio navigation">
@@ -147,20 +131,7 @@ export function HUD() {
             <i style={{ width: percent + '%' }} />
           </div>
         )}
-        {percent < 21 && !low && !reduced ? (
-          <button
-            className="perspective"
-            title="Q for first person, E for character view"
-            onClick={() => {
-              setWalk(!walk)
-              if (!walk) jump(0)
-            }}
-          >
-            <span className="view-icon" /> {walk ? 'First person' : 'Character view'}
-          </button>
-        ) : (
-          <span>{percent}%</span>
-        )}
+        <span>{percent}%</span>
       </footer>
     </aside>
   )
