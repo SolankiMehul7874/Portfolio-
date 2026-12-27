@@ -1,13 +1,12 @@
 'use client'
 
 import { useRef, useEffect } from 'react'
-import { useFrame, useThree } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useWorldStore } from '@/store/worldStore'
 import { cameraWaypoints, characterPath } from '@/data/world'
 import { monitors } from '@/data/monitors'
 import { interpolateCameraWaypoints, interpolatePathPoint, damp } from '@/lib/utils'
-import { usePointer } from '@/hooks/usePointer'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 
 // Reusable scratch vectors to avoid frame allocations
@@ -25,13 +24,7 @@ const _interpolatedPos = new THREE.Vector3()
 const _interpolatedTarget = new THREE.Vector3()
 const _focusedPos = new THREE.Vector3()
 const _focusedTarget = new THREE.Vector3()
-const _subtlePointer = new THREE.Vector3()
-const _up = new THREE.Vector3(0, 1, 0)
-const _right = new THREE.Vector3(1, 0, 0)
-
 export function CameraRig() {
-  const { camera, gl } = useThree()
-  const pointerRef = usePointer()
   const reducedMotion = useReducedMotion()
 
   const currentPos = useRef(new THREE.Vector3(0, 1.85, 5.2))
@@ -82,7 +75,7 @@ export function CameraRig() {
     }
   }, [])
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     const worldState = useWorldStore.getState()
     const progress = worldState.progress
     const focusedProjectId = worldState.focusedProjectId

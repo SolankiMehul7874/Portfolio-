@@ -1,7 +1,11 @@
+import { projects } from '@/data/projects'
 import { create } from 'zustand'
 import type { WorldState, PortfolioPartId, TransitionState, CharacterState } from '@/types/world'
 
 type WorldStore = WorldState & {
+  qualityReady: boolean
+  characterView: boolean
+  setCharacterView: (enabled: boolean) => void
   rawProgress: number
   progressPercent: number
   projectIndex: number
@@ -38,6 +42,8 @@ type WorldStore = WorldState & {
 export const useWorldStore = create<WorldStore>((set) => ({
   progress: 0,
   rawProgress: 0,
+  characterView: false,
+  setCharacterView: (characterView) => set({ characterView }),
   progressPercent: 0,
   sectionId: 'hero',
   portfolioPart: 'world',
@@ -45,6 +51,7 @@ export const useWorldStore = create<WorldStore>((set) => ({
   characterState: 'idle',
   activeMonitorId: null,
   focusedProjectId: null,
+  qualityReady: false,
   quality: 'high',
   cameraMode: 'TPP',
   projectIndex: 0,
@@ -69,7 +76,7 @@ export const useWorldStore = create<WorldStore>((set) => ({
   setCharacterState: (characterState) => set({ characterState }),
   setActiveMonitorId: (activeMonitorId) => set({ activeMonitorId }),
   setFocusedProjectId: (focusedProjectId) => set({ focusedProjectId }),
-  setQuality: (quality) => set({ quality }),
+  setQuality: (quality) => set({ quality, qualityReady: true }),
   setProjectIndex: (projectIndex) =>
     set({
       projectIndex,
@@ -78,18 +85,16 @@ export const useWorldStore = create<WorldStore>((set) => ({
     }),
   nextProject: () =>
     set((state) => {
-      if (Date.now() - state.projectSlideTimestamp < 320) return state
       return {
-        projectIndex: (state.projectIndex + 1) % 4,
+        projectIndex: (state.projectIndex + 1) % projects.length,
         projectSlideDir: 'next',
         projectSlideTimestamp: Date.now(),
       }
     }),
   prevProject: () =>
     set((state) => {
-      if (Date.now() - state.projectSlideTimestamp < 320) return state
       return {
-        projectIndex: (state.projectIndex - 1 + 4) % 4,
+        projectIndex: (state.projectIndex - 1 + projects.length) % projects.length,
         projectSlideDir: 'prev',
         projectSlideTimestamp: Date.now(),
       }

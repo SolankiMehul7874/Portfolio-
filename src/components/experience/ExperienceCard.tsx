@@ -18,7 +18,6 @@ export function ExperienceCard({
   experience,
   cardIndex,
   activeIndex,
-  totalCards,
   onSelect,
   onExplore,
   onViewProject,
@@ -31,7 +30,6 @@ export function ExperienceCard({
   const offset = cardIndex - activeIndex
   const isActive = offset === 0
   const isPrevious = offset < 0
-  const isUpcoming = offset > 0
 
   // Calculate 3D stacking transform values
   let scale = 1

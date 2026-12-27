@@ -2,13 +2,11 @@
 
 import { useMemo } from 'react'
 import { useWorldStore } from '@/store/worldStore'
-import { usePointer } from '@/hooks/usePointer'
 
 export function DissolveTransition() {
   // Gate mounting: only subscribe and evaluate when in the dissolve transition zone (0.85 - 0.96)
   const isDissolveRange = useWorldStore((s) => s.progress >= 0.85 && s.progress <= 0.96)
   const progress = useWorldStore((s) => (isDissolveRange ? s.progress : 0))
-  const pointer = usePointer()
 
   const transitionPhase = useMemo(() => {
     if (!isDissolveRange) return 0

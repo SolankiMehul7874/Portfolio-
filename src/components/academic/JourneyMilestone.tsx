@@ -25,7 +25,6 @@ export function JourneyMilestone({
 
   const isActive = index === activeIndex
   const isCompleted = index < activeIndex
-  const isUpcoming = index > activeIndex
 
   // Animate orbital ring rotation & subtle floating
   useFrame((state, delta) => {
@@ -94,9 +93,9 @@ export function JourneyMilestone({
 
       {/* 4. Sleek Minimal Year Badge in 3D Space */}
       <Html
-        position={[0, isActive ? 0.38 : 0.3, 0]}
+        position={[0, isActive ? 0.7 : 0.57, 0]}
         center
-        distanceFactor={12}
+        distanceFactor={16}
         style={{ pointerEvents: 'none' }}
       >
         <div

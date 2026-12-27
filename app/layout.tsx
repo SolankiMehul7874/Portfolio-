@@ -1,22 +1,17 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import '@fontsource/anton/latin.css'
+import '@fontsource-variable/geist'
+import '@fontsource-variable/geist-mono'
+import './cinema.css'
 import './globals.css'
+import './studio.css'
 import { siteConfig } from '@/data/site'
-
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-})
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-})
 
 export const viewport: Viewport = {
   themeColor: '#050608',
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
 }
 
 export const metadata: Metadata = {
@@ -50,7 +45,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      className="h-full antialiased dark"
     >
       <body className="min-h-full bg-[#050608] text-neutral-100 font-sans overflow-x-hidden selection:bg-cyan-500 selection:text-black">
         {children}

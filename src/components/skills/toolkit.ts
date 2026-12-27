@@ -1,0 +1,212 @@
+import {
+  siReact,
+  siTypescript,
+  siNextdotjs,
+  siTailwindcss,
+  siElectron,
+  siFastapi,
+  siNodedotjs,
+  siExpress,
+  siFlask,
+  siLaravel,
+  siPython,
+  siOllama,
+  siPandas,
+  siNumpy,
+  siScikitlearn,
+  siFlutter,
+  siDart,
+  siAndroid,
+  siKotlin,
+  siCapacitor,
+  siSqlite,
+  siMongodb,
+  siFirebase,
+  siPostgresql,
+  siMysql,
+  type SimpleIcon,
+} from 'simple-icons'
+
+export type Tool = [string, SimpleIcon, string, string]
+export const disciplines: { label: string; tint: string; tools: Tool[] }[] = [
+  {
+    label: 'Frontend',
+    tint: '#a0f8e0',
+    tools: [
+      [
+        'React',
+        siReact,
+        'gate',
+        'The study dashboard brings mock results, topic progress and study hours together in reusable chart views.',
+      ],
+      [
+        'TypeScript',
+        siTypescript,
+        'aether',
+        'Typed messages connect the assistant’s voice controls, conversation history and desktop panels.',
+      ],
+      [
+        'Next.js',
+        siNextdotjs,
+        'pg',
+        'Separate routes give residents and property owners their own views of rooms, invoices and payments.',
+      ],
+      [
+        'Tailwind CSS',
+        siTailwindcss,
+        'pg',
+        'Responsive layouts keep property summaries and finance tables readable on desktop and mobile.',
+      ],
+      [
+        'Electron',
+        siElectron,
+        'aether',
+        'The desktop shell hosts the React interface and connects it to local assistant services.',
+      ],
+    ],
+  },
+  {
+    label: 'Backend',
+    tint: '#9dcfff',
+    tools: [
+      [
+        'FastAPI',
+        siFastapi,
+        'cyberlens',
+        'An asynchronous API collects reputation reports and returns a summary alongside the underlying evidence.',
+      ],
+      [
+        'Node.js',
+        siNodedotjs,
+        'gate',
+        'The server manages study plans, test attempts and requests to a separate prediction service.',
+      ],
+      [
+        'Express',
+        siExpress,
+        'gate',
+        'API routes separate account access from study records and test tracking.',
+      ],
+      [
+        'Flask',
+        siFlask,
+        'gate',
+        'A lightweight service makes Python predictions available to the rest of the study planner.',
+      ],
+      [
+        'Laravel',
+        siLaravel,
+        'project-02',
+        'Controllers, request validation and database models keep the account API organized.',
+      ],
+    ],
+  },
+  {
+    label: 'AI & data',
+    tint: '#d0b3ff',
+    tools: [
+      [
+        'Python',
+        siPython,
+        'aether',
+        'Python coordinates speech recognition, local model responses and desktop actions in the assistant.',
+      ],
+      [
+        'Ollama',
+        siOllama,
+        'aether',
+        'A local language model can choose a registered tool when a spoken request needs an action.',
+      ],
+      [
+        'Pandas',
+        siPandas,
+        'gate',
+        'Study and test records become subject-level summaries for comparing progress over time.',
+      ],
+      [
+        'NumPy',
+        siNumpy,
+        'project-03',
+        'Array operations prepare numerical features for model training and evaluation.',
+      ],
+      [
+        'scikit-learn',
+        siScikitlearn,
+        'gate',
+        'The prediction service uses study patterns and mock scores to estimate exam readiness.',
+      ],
+    ],
+  },
+  {
+    label: 'Mobile',
+    tint: '#ffbb8f',
+    tools: [
+      [
+        'Flutter',
+        siFlutter,
+        'project-01',
+        'A shared set of widgets displays headlines, article details and bookmarks across mobile screens.',
+      ],
+      [
+        'Dart',
+        siDart,
+        'project-01',
+        'Asynchronous requests bring in articles while keeping the news feed responsive.',
+      ],
+      [
+        'Android',
+        siAndroid,
+        'project-04',
+        'Native screens and local storage keep key app features available without a connection.',
+      ],
+      [
+        'Kotlin',
+        siKotlin,
+        'project-04',
+        'Repository classes separate saved data from the interface and its lifecycle.',
+      ],
+      [
+        'Capacitor',
+        siCapacitor,
+        'pg',
+        'Native Android and iOS wrappers connect the web interface to mobile features such as local notifications.',
+      ],
+    ],
+  },
+  {
+    label: 'Databases',
+    tint: '#edee9a',
+    tools: [
+      [
+        'SQLite',
+        siSqlite,
+        'aether',
+        'A local database keeps conversation history on the desktop between sessions.',
+      ],
+      [
+        'MongoDB',
+        siMongodb,
+        'gate',
+        'Student records, study plans and test results are stored as documents behind the tracking API.',
+      ],
+      [
+        'Firebase',
+        siFirebase,
+        'project-01',
+        'Authentication and Firestore keep a reader’s saved stories linked to their profile.',
+      ],
+      [
+        'PostgreSQL',
+        siPostgresql,
+        'project-02',
+        'Relational tables connect accounts, roles and access rules in the backend.',
+      ],
+      [
+        'MySQL',
+        siMysql,
+        'project-02',
+        'Indexed account fields support frequent lookups during sign-in and profile updates.',
+      ],
+    ],
+  },
+]

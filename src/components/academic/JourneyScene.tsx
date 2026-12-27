@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useWorldStore } from '@/store/worldStore'
 import { academicMilestones } from './academicData'
-import { JourneyPath, timelineSpline } from './JourneyPath'
+import { JourneyPath } from './JourneyPath'
 import { JourneyMilestone } from './JourneyMilestone'
 
 interface JourneySceneProps {
@@ -15,51 +15,19 @@ interface JourneySceneProps {
   isActive?: boolean
 }
 
-/**
- * Camera Controller that travels smoothly along the 3D spline timeline
- * with dynamic look-ahead target and buttery lerp interpolation
- */
+// Frame the full path and orbit gently toward the selected year.
 function SplineCameraController({ journeyProgress }: { journeyProgress: number }) {
-  const { camera } = useThree()
-  const currentPos = useRef(new THREE.Vector3())
-  const currentTarget = useRef(new THREE.Vector3())
-  const isInitialized = useRef(false)
-
+  const { camera, size } = useThree()
+  const target = useMemo(() => new THREE.Vector3(1.9, 0, -1.5), [])
+  const position = useMemo(() => new THREE.Vector3(), [])
+  const angle = useRef(0.72 + journeyProgress * 0.36)
   useFrame((_, delta) => {
-    // Read directly from store rawProgress for continuous 60/120 FPS travel without React render latency
-    const storeProgress = useWorldStore.getState().rawProgress || useWorldStore.getState().progress
-    const continuousJP = Math.max(0, Math.min(1, (storeProgress - 0.26) / 0.12))
-    const t = Math.max(0.02, Math.min(0.96, continuousJP))
-
-    // Sample path position along spline
-    const pathPoint = timelineSpline.getPointAt(t)
-
-    // Camera offset: placed to the left and back, framing the 3D timeline on the right side of the screen
-    const cameraOffset = new THREE.Vector3(-1.4, 0.7, 3.8)
-    const targetPos = pathPoint.clone().add(cameraOffset)
-
-    // Dynamic look-ahead target along curve, angled slightly right
-    const lookAheadT = Math.min(0.99, t + 0.14)
-    const targetLookAt = timelineSpline.getPointAt(lookAheadT).clone().add(new THREE.Vector3(0.3, 0.1, 0))
-
-    if (!isInitialized.current) {
-      currentPos.current.copy(targetPos)
-      currentTarget.current.copy(targetLookAt)
-      camera.position.copy(targetPos)
-      camera.lookAt(targetLookAt)
-      isInitialized.current = true
-      return
-    }
-
-    // Smooth lerp camera movement (approx 60 FPS interpolation)
-    const lerpFactor = Math.min(1.0, delta * 4.5)
-    currentPos.current.lerp(targetPos, lerpFactor)
-    currentTarget.current.lerp(targetLookAt, lerpFactor)
-
-    camera.position.copy(currentPos.current)
-    camera.lookAt(currentTarget.current)
+    angle.current = THREE.MathUtils.damp(angle.current, 0.72 + journeyProgress * 0.36, 4, delta)
+    const radius = Math.max(9.8, (12.5 * size.height) / size.width)
+    position.set(radius * Math.sin(angle.current), radius * 0.37, radius * Math.cos(angle.current))
+    camera.position.copy(position).add(target)
+    camera.lookAt(target)
   })
-
   return null
 }
 
@@ -71,16 +39,14 @@ function EvolvingCosmos({ journeyProgress }: { journeyProgress: number }) {
   const pointsRef = useRef<THREE.Points>(null)
 
   const particleCount = 280
-  const { positions, baseOpacities } = useMemo(() => {
+  const positions = useMemo(() => {
     const pos = new Float32Array(particleCount * 3)
-    const opacities = new Float32Array(particleCount)
     for (let i = 0; i < particleCount; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 20
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 16
-      pos[i * 3 + 2] = (Math.random() - 0.5) * 20 - 2
-      opacities[i] = 0.2 + Math.random() * 0.6
+      pos[i * 3] = Math.cos(i * 45.11) * 10
+      pos[i * 3 + 1] = Math.sin(i * 94.41) * 8
+      pos[i * 3 + 2] = Math.sin(i * 58.47) * 10 - 2
     }
-    return { positions: pos, baseOpacities: opacities }
+    return pos
   }, [particleCount])
 
   useFrame((state) => {
@@ -96,10 +62,7 @@ function EvolvingCosmos({ journeyProgress }: { journeyProgress: number }) {
   return (
     <points ref={pointsRef}>
       <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[positions, 3]}
-        />
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
       <pointsMaterial
         size={0.06}
@@ -118,14 +81,18 @@ export function JourneyScene({
   onSelectMilestone,
   isActive = true,
 }: JourneySceneProps) {
+  const quality = useWorldStore((s) => s.quality)
+  const dpr: [number, number] =
+    quality === 'low' ? [1, 1] : quality === 'medium' ? [1, 1.25] : [1, 1.5]
+
   return (
     <div className="absolute inset-0 pointer-events-auto">
       <Canvas
         frameloop={isActive ? 'always' : 'never'}
-        dpr={[1, 1.5]}
+        dpr={dpr}
         camera={{ position: [0, 1.5, 6], fov: 48, near: 0.1, far: 80 }}
         gl={{
-          antialias: true,
+          antialias: quality === 'high',
           alpha: true,
           powerPreference: 'high-performance',
         }}
@@ -148,8 +115,8 @@ export function JourneyScene({
           />
         ))}
 
-        {/* Evolving Background Particle Cosmos */}
-        <EvolvingCosmos journeyProgress={journeyProgress} />
+        {/* Evolving Background Particle Cosmos (skip on low quality) */}
+        {quality !== 'low' && <EvolvingCosmos journeyProgress={journeyProgress} />}
 
         {/* Camera Spline Travel Rig */}
         <SplineCameraController journeyProgress={journeyProgress} />

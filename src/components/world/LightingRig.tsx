@@ -10,6 +10,7 @@ export function LightingRig() {
   const characterRimCoolRef = useRef<THREE.PointLight>(null)
   const characterFillRef = useRef<THREE.PointLight>(null)
   const atmosphericHazeLightRef = useRef<THREE.PointLight>(null)
+  const quality = useWorldStore((s) => s.quality)
 
   useFrame(() => {
     const progress = useWorldStore.getState().progress
@@ -73,6 +74,8 @@ export function LightingRig() {
     }
   })
 
+  const shadowMapSize = quality === 'high' ? 1024 : 512
+
   return (
     <group name="lightingRig">
       {/* 1. Low baseline cinematic ambient light (deep midnight navy) */}
@@ -83,9 +86,9 @@ export function LightingRig() {
         position={[3, 10, 6]}
         intensity={1.1}
         color="#e2e8f0"
-        castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        castShadow={quality === 'high'}
+        shadow-mapSize-width={shadowMapSize}
+        shadow-mapSize-height={shadowMapSize}
         shadow-camera-near={0.5}
         shadow-camera-far={45}
         shadow-camera-left={-6}

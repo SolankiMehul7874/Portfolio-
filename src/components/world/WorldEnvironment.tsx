@@ -10,30 +10,31 @@ interface WorldEnvironmentProps {
 
 export function WorldEnvironment({ quality }: WorldEnvironmentProps) {
   const dustRef = useRef<THREE.Points>(null)
-  const particleCount = quality === 'low' ? 120 : quality === 'medium' ? 240 : 450
+  // Low: almost no particles, Medium: moderate, High: full
+  const particleCount = quality === 'low' ? 60 : quality === 'medium' ? 180 : 450
 
   const [particlePositions, particleSpeeds, particlePhases] = useMemo(() => {
     const positions = new Float32Array(particleCount * 3)
     const speeds = new Float32Array(particleCount)
     const phases = new Float32Array(particleCount)
     for (let i = 0; i < particleCount; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 16
-      positions[i * 3 + 1] = 0.2 + Math.random() * 5.5
-      positions[i * 3 + 2] = 4 - Math.random() * 46
-      speeds[i] = 0.05 + Math.random() * 0.15
-      phases[i] = Math.random() * Math.PI * 2
+      positions[i * 3] = ((i * .61803) % 1 - .5) * 16
+      positions[i * 3 + 1] = 0.2 + (i * .42327 % 1) * 5.5
+      positions[i * 3 + 2] = 4 - (i * .1789 % 1) * 46
+      speeds[i] = 0.05 + (i * .737 % 1) * .15
+      phases[i] = i * 2.737
     }
     return [positions, speeds, phases]
   }, [particleCount])
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     if (!dustRef.current) return
     const pos = dustRef.current.geometry.attributes.position.array as Float32Array
     for (let i = 0; i < particleCount; i++) {
-      particlePhases[i] += delta * particleSpeeds[i]
+      const phase = particlePhases[i] + clock.elapsedTime * particleSpeeds[i]
       // Organic gentle floating drift
-      pos[i * 3] += Math.cos(particlePhases[i] * 0.5) * 0.003
-      pos[i * 3 + 1] += Math.sin(particlePhases[i]) * 0.003
+      pos[i * 3] += Math.cos(phase * 0.5) * delta * .18
+      pos[i * 3 + 1] += Math.sin(phase) * delta * .18
       // Reset if too low or high
       if (pos[i * 3 + 1] > 6.0) pos[i * 3 + 1] = 0.3
       if (pos[i * 3 + 1] < 0.2) pos[i * 3 + 1] = 5.8

@@ -1747,14 +1747,7 @@ export function Monitor({ data }: MonitorProps) {
   const groupRef = useRef<THREE.Group>(null)
   const screenRef = useRef<THREE.Mesh>(null)
   const lightRef = useRef<THREE.PointLight>(null)
-  const activationState = useRef<'hidden' | 'activating' | 'active'>('hidden')
-  const activationTimer = useRef(0)
-  const lastProgress = useRef(0)
   const lastCanvasUpdate = useRef(0)
-  const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const ctxRef = useRef<CanvasRenderingContext2D | null>(null)
-  const textureRef = useRef<THREE.CanvasTexture | null>(null)
-
   const projectIndex = useWorldStore((s) => s.projectIndex)
 
   // Resolve dynamic project if this is the primary case study monitor
@@ -1812,28 +1805,20 @@ export function Monitor({ data }: MonitorProps) {
     return u
   }, [texture, screenSpillColor])
 
-  useEffect(() => {
-    if (texture) {
-      uniforms.uTexture.value = texture
-      uniforms.uScreenColor.value = screenSpillColor
-      if (screenRef.current?.material) {
-        (screenRef.current.material as THREE.ShaderMaterial).needsUpdate = true
-      }
-    }
-    return () => {
-      texture?.dispose()
-    }
-  }, [texture, uniforms, screenSpillColor])
+  useEffect(() => () => texture?.dispose(), [texture])
 
   // Trigger quick channel change CRT flash on project index switch
   useEffect(() => {
     if (data.id === 'tv-project-slider' || data.id === 'tv-project-arch') {
+      if (!screenRef.current) return
+      const uniforms = (screenRef.current.material as THREE.ShaderMaterial).uniforms
       uniforms.uNoiseAmount.value = 0.85
       uniforms.uPower.value = 0.25
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         uniforms.uNoiseAmount.value = 0.05
         uniforms.uPower.value = 1.0
       }, 190)
+      return () => clearTimeout(timer)
     }
   }, [projectIndex, data.id, uniforms])
 
@@ -1844,7 +1829,9 @@ export function Monitor({ data }: MonitorProps) {
 
   // Real-time animation loop: updates news ticker, TV error, and CRT waveforms
   useFrame((state, delta) => {
-    if (!groupRef.current) return
+    if (!groupRef.current || !screenRef.current) return
+    const uniforms = (screenRef.current.material as THREE.ShaderMaterial).uniforms
+    const texture = uniforms.uTexture.value as THREE.CanvasTexture | null
 
     const progress = useWorldStore.getState().progress
     const charPos = interpolatePathPoint(characterPath, progress)
@@ -2125,7 +2112,7 @@ export function Monitor({ data }: MonitorProps) {
         onClick={(e) => {
           e.stopPropagation()
           if (data.content.type === 'project') {
-            const pId = data.content.projectId
+            const pId = activeContent.type === 'project' ? activeContent.projectId : data.content.projectId
             const pIdx = projects.findIndex((p) => p.id === pId)
             if (pIdx !== -1) {
               useWorldStore.getState().setProjectIndex(pIdx)

@@ -1,5 +1,9 @@
 'use client'
 
+import { useWorldStore } from '@/store/worldStore'
+import { inspectProject } from '../world/broadcast'
+import { useReducedMotion } from '@/hooks/useReducedMotion'
+
 import React, { useState, useEffect } from 'react'
 import { experiencesData, ExperienceItem } from './experienceData'
 import { ExperienceStack } from './ExperienceStack'
@@ -7,67 +11,48 @@ import { ExperienceProgress } from './ExperienceProgress'
 import { ExperienceDetails } from './ExperienceDetails'
 
 interface ExperienceSectionProps {
-  progress?: number // Global scroll progress (0.45 - 0.54)
   onTransitionToProjects?: () => void
 }
 
-export function ExperienceSection({
-  progress = 0.47,
-  onTransitionToProjects,
-}: ExperienceSectionProps) {
-  const [activeIndex, setActiveIndex] = useState(0)
+export function ExperienceSection({ onTransitionToProjects }: ExperienceSectionProps) {
+  const band = useWorldStore(({ progress }) =>
+    Math.min(
+      experiencesData.length - 1,
+      Math.floor(Math.max(0, (progress - 0.45) / 0.08) * experiencesData.length),
+    ),
+  )
+  const [selection, select] = useState({ band: -1, index: 0 })
+  const activeIndex = selection.band === band ? selection.index : band
+  const setActiveIndex = (index: number) => select({ band, index })
   const [selectedExperience, setSelectedExperience] = useState<ExperienceItem | null>(null)
-  const [is2DMode, setIs2DMode] = useState(false)
-  const [isReducedMotion, setIsReducedMotion] = useState(false)
+  // Default to 2D grid on mobile for better performance; 3D stack on desktop
+  const [is2DMode, setIs2DMode] = useState(typeof window !== 'undefined' && window.innerWidth < 768)
+  const isReducedMotion = useReducedMotion()
   const [isCompressing, setIsCompressing] = useState(false)
-
-  // Detect system prefers-reduced-motion
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setIsReducedMotion(mediaQuery.matches)
-
-    const handleChange = (e: MediaQueryListEvent) => setIsReducedMotion(e.matches)
-    mediaQuery.addEventListener('change', handleChange)
-    return () => mediaQuery.removeEventListener('change', handleChange)
-  }, [])
-
-  // Sync active card with scroll progress in the 0.45 - 0.53 range
-  useEffect(() => {
-    if (progress >= 0.45 && progress <= 0.54) {
-      // Map 0.45 -> 0.53 to indices 0..3
-      const normalized = Math.max(0, Math.min(1, (progress - 0.45) / 0.08))
-      const targetIndex = Math.min(
-        experiencesData.length - 1,
-        Math.floor(normalized * experiencesData.length)
-      )
-      setActiveIndex((prev) => (prev !== targetIndex ? targetIndex : prev))
-    }
-  }, [progress])
 
   // Keyboard controls for experience cards
   useEffect(() => {
     if (selectedExperience) return
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
-      ) {
+      if (document.querySelector('dialog[open]')) return
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
         return
       }
       if (e.key === 'ArrowLeft') {
-        setActiveIndex((prev) => Math.max(0, prev - 1))
+        select({ band, index: Math.max(0, activeIndex - 1) })
       } else if (e.key === 'ArrowRight') {
-        setActiveIndex((prev) => Math.min(experiencesData.length - 1, prev + 1))
+        select({ band, index: Math.min(experiencesData.length - 1, activeIndex + 1) })
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [selectedExperience])
+  }, [selectedExperience, band, activeIndex])
 
   // Handle transition to Part 3 Projects
   const handleAdvanceToProjects = () => {
     setIsCompressing(true)
     setTimeout(() => {
+      setIsCompressing(false)
       if (onTransitionToProjects) {
         onTransitionToProjects()
       }
@@ -81,15 +66,11 @@ export function ExperienceSection({
       {/* ---------------------------------------------------- */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/[0.08] pb-3 mb-2">
         <div>
-          <div className="inline-flex items-center space-x-2 text-[10px] font-mono text-cyan-400 font-bold uppercase tracking-widest mb-0.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-            <span>STAGE 03 // PROFESSIONAL EXPERIENCE</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight leading-none">
-            EXPERIENCE & ACHIEVEMENTS
+          <h2 className="stage-heading text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight leading-none">
+            Experience
           </h2>
           <p className="text-xs sm:text-sm text-neutral-400 font-mono mt-1">
-            Industry internship, software engineering projects, and academic honors.
+            Internships, independent work and milestones.
           </p>
         </div>
 
@@ -115,7 +96,7 @@ export function ExperienceSection({
       {/* ---------------------------------------------------- */}
       {/* MAIN CARDS CONTAINER: 3D STACK OR 2D GRID FALLBACK   */}
       {/* ---------------------------------------------------- */}
-      <div className="flex-1 flex flex-col justify-center my-auto min-h-[360px] sm:min-h-[400px]">
+      <div className="flex-1 flex flex-col justify-center my-auto min-h-0">
         {is2DMode ? (
           // 2D Accessible Grid View
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[55vh] overflow-y-auto pr-1">
@@ -152,9 +133,7 @@ export function ExperienceSection({
               activeIndex={activeIndex}
               onSelectIndex={setActiveIndex}
               onExplore={setSelectedExperience}
-              onViewProject={() => {
-                if (onTransitionToProjects) onTransitionToProjects()
-              }}
+              onViewProject={(id) => (id ? inspectProject(id) : onTransitionToProjects?.())}
               isReducedMotion={isReducedMotion}
             />
           </div>
@@ -181,8 +160,10 @@ export function ExperienceSection({
         experience={selectedExperience}
         onClose={() => setSelectedExperience(null)}
         onViewProject={() => {
+          const id = selectedExperience?.relatedProjectId
           setSelectedExperience(null)
-          if (onTransitionToProjects) onTransitionToProjects()
+          if (id) inspectProject(id)
+          else onTransitionToProjects?.()
         }}
       />
     </div>

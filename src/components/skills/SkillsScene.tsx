@@ -13,6 +13,7 @@ import {
 } from './skillsData'
 import { SkillNode } from './SkillNode'
 import { SkillConnections } from './SkillConnections'
+import { useWorldStore } from '@/store/worldStore'
 
 interface SkillsSceneProps {
   activeCategory: SkillCategory | 'All'
@@ -88,7 +89,7 @@ function DeveloperCoreNode({ isConverging }: { isConverging: boolean }) {
       <pointLight color="#00f0ff" intensity={isConverging ? 4.0 : 2.5} distance={4.5} decay={2} />
 
       {/* Developer Core Badge */}
-      <Html position={[0, -0.42, 0]} center distanceFactor={11} style={{ pointerEvents: 'none' }}>
+      <Html position={[0, -0.42, 0]} center distanceFactor={6.4} style={{ pointerEvents: 'none' }}>
         <div className="select-none text-center whitespace-nowrap">
           <div className="text-[10px] font-mono font-black tracking-widest text-cyan-300 drop-shadow-[0_0_10px_rgba(0,240,255,0.6)]">
             ◎ {DEVELOPER_CORE.name}
@@ -127,7 +128,7 @@ function EcosystemCameraController({
     targetCamPos.current.set(
       config.position[0] + parallaxX,
       config.position[1] + parallaxY,
-      config.position[2]
+      config.position[2] + (activeCategory === 'All' ? 2.7 : 1.3)
     )
     targetLookAt.current.set(...config.lookAt)
 
@@ -141,7 +142,7 @@ function EcosystemCameraController({
     }
 
     // Smooth silky lerp interpolation
-    const lerpRate = Math.min(1.0, delta * 3.5)
+    const lerpRate = 1 - Math.exp(-delta * 5.5)
     currentCamPos.current.lerp(targetCamPos.current, lerpRate)
     currentLookAt.current.lerp(targetLookAt.current, lerpRate)
 
@@ -162,9 +163,9 @@ function AmbientCosmicParticles() {
     const count = 180
     const pos = new Float32Array(count * 3)
     for (let i = 0; i < count; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 16
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 14
-      pos[i * 3 + 2] = (Math.random() - 0.5) * 12 - 1
+      pos[i * 3] = Math.cos(i*12.37)*8
+      pos[i * 3 + 1] = Math.sin(i*3.917)*7
+      pos[i * 3 + 2] = Math.cos(i*42.147)*6 - 1
     }
     return { positions: pos }
   }, [])
@@ -200,14 +201,17 @@ export function SkillsScene({
   onHoverSkill,
   isActive = true,
 }: SkillsSceneProps) {
+  const quality = useWorldStore((s) => s.quality)
+  const dpr: [number, number] = quality === 'low' ? [1, 1] : quality === 'medium' ? [1, 1.25] : [1, 1.5]
+
   return (
     <div className="absolute inset-0 pointer-events-auto">
       <Canvas
         frameloop={isActive ? 'always' : 'never'}
-        dpr={[1, 1.5]}
+        dpr={dpr}
         camera={{ position: [0, 0.6, 6.2], fov: 48, near: 0.1, far: 50 }}
         gl={{
-          antialias: true,
+          antialias: quality === 'high',
           alpha: true,
           powerPreference: 'high-performance',
         }}
@@ -239,8 +243,8 @@ export function SkillsScene({
           />
         ))}
 
-        {/* 4. Background Star Dust */}
-        <AmbientCosmicParticles />
+        {/* 4. Background Star Dust (skip on low quality) */}
+        {quality !== 'low' && <AmbientCosmicParticles />}
 
         {/* 5. Smooth Camera Navigation Rig */}
         <EcosystemCameraController activeCategory={activeCategory} />

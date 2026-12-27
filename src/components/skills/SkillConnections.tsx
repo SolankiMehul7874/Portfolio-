@@ -13,8 +13,6 @@ interface SkillConnectionsProps {
 
 export function SkillConnections({
   activeCategory,
-  selectedSkillId,
-  hoveredSkillId,
 }: SkillConnectionsProps) {
   const pointsRef = useRef<THREE.Points>(null)
 
@@ -67,7 +65,7 @@ export function SkillConnections({
     for (let i = 0; i < pulseCount; i++) {
       const pathIdx = i % connectionPaths.length
       const p = connectionPaths[pathIdx]
-      const t = Math.random()
+      const t = (i * 0.618) % 1
       const pt = new THREE.Vector3().lerpVectors(p.start, p.end, t)
       pos[i * 3] = pt.x
       pos[i * 3 + 1] = pt.y
@@ -75,7 +73,7 @@ export function SkillConnections({
       data.push({
         pathIndex: pathIdx,
         progress: t,
-        speed: 0.15 + Math.random() * 0.25,
+        speed: 0.15 + (i * .137 % 1) * 0.25,
       })
     }
 
@@ -83,19 +81,18 @@ export function SkillConnections({
   }, [pulseCount, connectionPaths])
 
   // Animate travelling data pulses
-  useFrame((_, delta) => {
+  useFrame(({ clock }) => {
     if (pointsRef.current) {
       const positions = pointsRef.current.geometry.attributes.position.array as Float32Array
 
       for (let i = 0; i < pulseCount; i++) {
         const d = pulseData[i]
-        d.progress = (d.progress + delta * d.speed) % 1.0
+        const t = (d.progress + clock.elapsedTime * d.speed) % 1
         const p = connectionPaths[d.pathIndex]
         if (p) {
-          const pt = new THREE.Vector3().lerpVectors(p.start, p.end, d.progress)
-          positions[i * 3] = pt.x
-          positions[i * 3 + 1] = pt.y
-          positions[i * 3 + 2] = pt.z
+          positions[i * 3] = THREE.MathUtils.lerp(p.start.x, p.end.x, t)
+          positions[i * 3 + 1] = THREE.MathUtils.lerp(p.start.y, p.end.y, t)
+          positions[i * 3 + 2] = THREE.MathUtils.lerp(p.start.z, p.end.z, t)
         }
       }
       pointsRef.current.geometry.attributes.position.needsUpdate = true

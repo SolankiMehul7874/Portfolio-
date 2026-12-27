@@ -25,7 +25,7 @@ export const academicMilestones: AcademicMilestone[] = [
     institution: 'State Technical Examination Board',
     location: 'Gujarat, India',
     description:
-      'Forged strong computational and algorithmic foundations. Mastered core memory architecture, C/C++ data structures, database design, and Linux systems administration.',
+      'I learned to build command-line tools in C and C++, model data in relational databases and work in a Linux environment.',
     achievements: [
       'Mastered core computer science principles and data structures',
       'Engineered structured database management systems & relational schemas',
@@ -45,7 +45,7 @@ export const academicMilestones: AcademicMilestone[] = [
     institution: 'L.D. College of Engineering (LDCE)',
     location: 'Ahmedabad, India',
     description:
-      'Secured Statewide Rank #113 among thousands of engineering diploma candidates in DDCET. Commended with the "All Rounder" recognition for balancing academic excellence with active software development. Transitioned into prestigious B.E. in Information Technology at LDCE.',
+      'I ranked 113th in Gujarat’s DDCET and joined the Information Technology program at LDCE. I also received the “All Rounder” recognition while building Android and web apps.',
     achievements: [
       'Statewide Entrance Rank: #113 across Gujarat state',
       'Commended with "All Rounder" distinction for engineering & project balance',
@@ -65,7 +65,7 @@ export const academicMilestones: AcademicMilestone[] = [
     institution: 'L.D. College of Engineering — Information Technology',
     location: 'Ahmedabad, India',
     description:
-      'Deepened core engineering coursework in distributed systems, operating systems, and network protocols. Engineered smart contracts on Arbitrum Stylus with Rust, and deployed scalable full-stack React and Node.js web architectures.',
+      'Alongside courses in operating systems and networks, I built applications with React and Node.js and earned two Arbitrum Stylus certifications while working with Rust.',
     achievements: [
       'Certified in Arbitrum Stylus Foundation & Stylus Core Concepts',
       'Engineered WASM smart contracts with optimized memory footprint',
@@ -81,11 +81,11 @@ export const academicMilestones: AcademicMilestone[] = [
     year: '2026',
     period: 'Present — Ongoing',
     stageName: 'DEGREE CANDIDACY & COMPETITIVE ENGINEERING',
-    title: 'B.E. Information Technology & Hackathon Honors',
+    title: 'B.E. in Information Technology & TechShastra 2K26',
     institution: 'L.D. College of Engineering & TechShastra 2K26',
     location: 'Ahmedabad, India',
     description:
-      'Undergraduate candidate for Bachelor of Engineering in Information Technology. Participated in the 24-Hour TechShastra 2K26 competitive hackathon. Developing high-performance web architectures, cross-platform Flutter applications, and applied machine learning pipelines.',
+      'I’m pursuing a B.E. in Information Technology and took part in the 24-hour TechShastra hackathon. My current projects bring together web development, Flutter and applied machine learning.',
     achievements: [
       'Participated in 24-Hour Intensive Hackathon at TechShastra 2K26',
       'Engineered interactive 3D web portfolio showcasing production systems',

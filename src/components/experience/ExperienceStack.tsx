@@ -27,6 +27,7 @@ export function ExperienceStack({
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector('[role=dialog],dialog[open]')) return
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         if (activeIndex < experiences.length - 1) {
           onSelectIndex(activeIndex + 1)

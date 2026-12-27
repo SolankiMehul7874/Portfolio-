@@ -2,13 +2,11 @@
 
 import { useMemo } from 'react'
 import { useWorldStore } from '@/store/worldStore'
-import { usePointer } from '@/hooks/usePointer'
 
 export function LiquidTransition() {
   // Gate mounting: only subscribe and evaluate when in the liquid transition zone (0.51 - 0.66)
   const isLiquidRange = useWorldStore((s) => s.progress >= 0.51 && s.progress <= 0.66)
   const progress = useWorldStore((s) => (isLiquidRange ? s.progress : 0))
-  const pointer = usePointer()
 
   const transitionPhase = useMemo(() => {
     if (!isLiquidRange) return 0

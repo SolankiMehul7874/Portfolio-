@@ -97,15 +97,3 @@ export function interpolatePathPoint(
 export function damp(current: number, target: number, lambda: number, delta: number): number {
   return current + (target - current) * (1 - Math.exp(-lambda * delta))
 }
-
-/**
- * Detect quality based on device
- */
-export function detectQuality(): 'low' | 'medium' | 'high' | 'ultra' {
-  if (typeof window === 'undefined') return 'high'
-  const gpu = (navigator as { gpu?: unknown }).gpu
-  const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent)
-  if (isMobile) return 'low'
-  if (!gpu && !window.WebGL2RenderingContext) return 'medium'
-  return 'high'
-}

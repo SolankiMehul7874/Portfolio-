@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  --font-geist-sans: 'Geist Variable', sans-serif;
+  --font-geist-mono: 'Geist Mono Variable', monospace;
   --background: #050608;
   --foreground: #f8fafc;
 }
@@ -133,4 +135,65 @@ html.lenis, html.lenis body {
   transform: translateY(-6px) scale(1.02);
   box-shadow: 0 16px 40px rgba(0, 240, 255, 0.18);
   border-color: rgba(0, 240, 255, 0.5);
+}
+
+/* ==================================================== */
+/* MOBILE PERFORMANCE OPTIMIZATIONS                      */
+/* ==================================================== */
+
+/* Prevent iOS text size adjustment on orientation change */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Smooth touch scrolling on all scrollable containers */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Prevent accidental touch highlights on interactive elements */
+button, a, [role="button"] {
+  touch-action: manipulation;
+}
+
+/* On mobile, disable heavy CSS blur effects to save GPU cycles */
+@media (max-width: 768px) {
+  .animate-pop-up {
+    /* Simplified animation without blur for mobile */
+    animation: popUpEntranceMobile 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes popUpEntranceMobile {
+    0% {
+      opacity: 0;
+      transform: translateY(20px) scale(0.96);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* Simplify card-3d hover on touch devices */
+  .card-3d:hover {
+    transform: none;
+  }
+  .card-3d:active {
+    transform: scale(0.98);
+  }
+
+  /* Reduce backdrop-blur cost on mobile */
+  .backdrop-blur-2xl {
+    --tw-backdrop-blur: blur(12px);
+  }
+  .backdrop-blur-xl {
+    --tw-backdrop-blur: blur(8px);
+  }
+}
+
+/* GPU layer promotion for fixed elements to prevent repaint */
+.fixed {
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }

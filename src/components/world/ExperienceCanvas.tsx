@@ -27,7 +27,7 @@ function CanvasLoadingTracker() {
 
   useFrame(() => {
     frameCount.current += 1
-    if (frameCount.current >= 2) {
+    if (frameCount.current === 2) {
       setCanvasReady(true)
     }
   })
@@ -42,7 +42,7 @@ export function ExperienceCanvas({ onWebGLError }: ExperienceCanvasProps) {
   const isPart1Fading = useWorldStore((s) => s.progress >= 0.22 && s.progress < 0.36)
 
   const dpr = useMemo(() => {
-    return quality === 'low' ? [1, 1] : quality === 'medium' ? [1, 1.25] : [1, 1.5]
+    return quality === 'medium' ? [1, 1.25] : [1, 1.5]
   }, [quality])
 
   return (
@@ -55,18 +55,18 @@ export function ExperienceCanvas({ onWebGLError }: ExperienceCanvasProps) {
     >
       <Canvas
         className="pointer-events-auto"
-        shadows={quality !== 'low' ? 'percentage' : false}
+        shadows={quality === 'high' ? 'percentage' : false}
         dpr={dpr as [number, number]}
         frameloop={isPart1Active ? 'always' : 'never'}
         camera={{ position: [0, 1.85, 5.2], fov: 48, near: 0.05, far: 100 }}
         gl={{
-          antialias: quality !== 'low',
+          antialias: quality !== 'medium',
           alpha: false,
           powerPreference: 'high-performance',
         }}
         onCreated={({ gl }) => {
           gl.setClearColor('#050608', 1)
-          if (gl.shadowMap) {
+          if (gl.shadowMap && quality === 'high') {
             gl.shadowMap.type = THREE.PCFShadowMap
           }
         }}

@@ -112,15 +112,16 @@ export function SkillNode({
       <Html
         position={[0, baseRadius + 0.18, 0]}
         center
-        distanceFactor={11}
-        style={{ pointerEvents: 'none' }}
+        distanceFactor={activeCategory === 'All' ? 8.8 : 5.8}
+        zIndexRange={[4, 1]}
+        style={{ pointerEvents: 'none', visibility: isCategoryMatch || isHovered || isSelected ? 'visible' : 'hidden' }}
       >
         <div
           onClick={(e) => {
             e.stopPropagation()
             onSelect(skill)
           }}
-          className={`pointer-events-auto cursor-pointer transition-all duration-300 select-none px-2 py-0.5 rounded-full font-mono text-[9px] font-bold border whitespace-nowrap flex items-center space-x-1 ${
+          className={`pointer-events-auto cursor-pointer transition-all duration-300 select-none px-2 py-0.5 rounded-full font-mono text-[10px] font-bold border whitespace-nowrap flex items-center space-x-1 ${
             isSelected
               ? 'bg-neutral-950 text-white shadow-[0_0_14px_rgba(0,240,255,0.4)] scale-110'
               : isHovered

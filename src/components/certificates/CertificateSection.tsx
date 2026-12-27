@@ -11,7 +11,7 @@ import { CertificateViewer } from './CertificateViewer'
 export function CertificateSection() {
   // Gate mounting: only subscribe and evaluate when in Part 3 Certifications range (0.73 - 0.91)
   const isMounted = useWorldStore((s) => s.progress >= 0.73 && s.progress <= 0.91)
-  const progress = useWorldStore((s) => (isMounted ? Math.round(s.progress * 100) / 100 : 0))
+  const progress = useWorldStore((s) => (isMounted ? s.progress : 0))
   const [activeIndex, setActiveIndex] = useState<number>(0)
   const [viewerOpen, setViewerOpen] = useState<boolean>(false)
 
@@ -52,7 +52,7 @@ export function CertificateSection() {
 
   // Keyboard navigation for certificate deck
   useEffect(() => {
-    if (!isMounted || viewerOpen) return
+    if (!isMounted || viewerOpen || sectionOpacity < .3) return
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
         e.target instanceof HTMLInputElement ||
@@ -68,7 +68,7 @@ export function CertificateSection() {
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isMounted, viewerOpen, handlePrev, handleNext])
+  }, [isMounted, viewerOpen, handlePrev, handleNext, sectionOpacity])
 
   const activeCert = certificates[activeIndex]
 
@@ -78,7 +78,7 @@ export function CertificateSection() {
   return (
     <section
       aria-label="3D Certificate Deck & Achievements Section"
-      className="pointer-events-none fixed inset-0 z-20 overflow-hidden flex flex-col justify-between pt-16 pb-16 px-4 sm:px-8 md:px-12 bg-[#03060a]/96 text-neutral-100 transition-opacity duration-300 select-none will-change-opacity"
+      className="chapter-stage award-stage pointer-events-none fixed inset-0 z-20 overflow-hidden flex flex-col justify-between pt-16 pb-16 px-4 sm:px-8 md:px-12 bg-[#03060a]/96 text-neutral-100 transition-opacity duration-300 select-none will-change-opacity"
       style={{ opacity: sectionOpacity }}
     >
       {/* ==================================================== */}
@@ -98,34 +98,26 @@ export function CertificateSection() {
         {/* ==================================================== */}
         {/* SECTION HEADER                                       */}
         {/* ==================================================== */}
-        <div className="pointer-events-auto space-y-1.5 border-b border-white/[0.08] pb-3">
-          <div className="flex items-center justify-between">
-            <div className="inline-flex items-center space-x-1.5 px-3 py-0.5 rounded-full bg-cyan-950/70 border border-cyan-500/40 text-[10px] font-mono text-cyan-300 tracking-widest uppercase">
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-              <span>PART 03 // CERTIFICATIONS & HONORS</span>
-            </div>
-
-            <span className="text-xs font-mono text-neutral-500 hidden sm:inline">
-              VERIFIED CREDENTIALS // {certificates.length} AWARDS & CERTIFICATES
-            </span>
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-white font-sans">
-              ACHIEVEMENTS & HONORS
-            </h1>
-            <p className="text-xs sm:text-sm font-mono text-cyan-300/80">
-              A curated collection of verified professional certifications and academic honors.
-            </p>
-          </div>
+        <div className="award-title">
+          <h2 className="studio-title">Certificates &amp; honors</h2><small>{certificates.length} records</small>
         </div>
-
-        {/* ==================================================== */}
         {/* MAIN 3D STAGE: METADATA (LEFT) & DECK (CENTER/RIGHT) */}
         {/* ==================================================== */}
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto py-2">
+        <div className="pointer-events-auto overflow-y-auto min-h-0 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-center my-auto py-2">
+          {/* On mobile: deck first (top), details below */}
+          {/* Right Column: 3D Certificate Deck */}
+          <div className="lg:col-span-7 pointer-events-auto flex items-center justify-center order-first lg:order-last">
+            <CertificateDeck
+              certificates={certificates}
+              activeIndex={activeIndex}
+              fanFactor={fanFactor}
+              onSelect={handleSelect}
+              onExpand={() => setViewerOpen(true)}
+            />
+          </div>
+
           {/* Left Column: Certificate Details & Progress Stepper */}
-          <div className="lg:col-span-5 pointer-events-auto flex flex-col justify-center space-y-4">
+          <div className="lg:col-span-5 pointer-events-auto flex flex-col justify-center space-y-3 sm:space-y-4">
             <CertificateDetails
               certificate={activeCert}
               currentIndex={activeIndex}
@@ -140,17 +132,6 @@ export function CertificateSection() {
               onNext={handleNext}
             />
           </div>
-
-          {/* Right Column: 3D Certificate Deck */}
-          <div className="lg:col-span-7 pointer-events-auto flex items-center justify-center">
-            <CertificateDeck
-              certificates={certificates}
-              activeIndex={activeIndex}
-              fanFactor={fanFactor}
-              onSelect={handleSelect}
-              onExpand={() => setViewerOpen(true)}
-            />
-          </div>
         </div>
 
         {/* ==================================================== */}
@@ -158,12 +139,12 @@ export function CertificateSection() {
         {/* ==================================================== */}
         <div className="flex items-center justify-between pt-2 border-t border-white/[0.06] font-mono text-[11px] text-neutral-500">
           <div className="flex items-center space-x-2">
-            <span className="text-cyan-400">INTERACTION:</span>
-            <span>CLICK CARD OR SWIPE TO CYCLE • CLICK TO INSPECT FULLSCREEN</span>
+            <span className="text-cyan-400">BROWSE</span>
+            <span>Swipe or select a card to view details</span>
           </div>
 
           <span className="text-cyan-400 animate-pulse hidden sm:inline">
-            SCROLL FORWARD TO ADVANCE TO GITHUB DESTINATION ↓
+            Contact ↓
           </span>
         </div>
       </div>
